@@ -11,7 +11,9 @@ export async function GET(request: NextRequest, context: { params: { asset: stri
   // Only handle actual assets, not our app routes
   if (!asset.match(/\.(js|css|ico|png|jpg|jpeg|gif|svg|woff|woff2|ttf|eot|json|xml|txt)$/) &&
       !asset.startsWith('_') &&
-      !asset.match(/^\d+-.+$/)) {
+      !asset.match(/^\d+-.+$/) &&
+      !asset.match(/^\d+\..+$/) &&
+      !asset.match(/^[A-Za-z]+-[A-Za-z]+\..+$/)) {
     return new NextResponse('Not Found', { status: 404 })
   }
 
