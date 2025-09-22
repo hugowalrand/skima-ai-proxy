@@ -22,6 +22,11 @@ async function handleProxyRequest(request: NextRequest, pathSegments: string[]) 
     const searchParams = request.nextUrl.searchParams.toString()
     const targetUrl = `${TARGET_ORIGIN}/${path}${searchParams ? '?' + searchParams : ''}`
 
+    // Check if this is a static asset request
+    const isAsset = path.match(/\.(js|css|ico|png|jpg|jpeg|gif|svg|woff|woff2|ttf|eot|json|xml|txt)$/) ||
+                   path.startsWith('_next/') ||
+                   path.startsWith('static/')
+
     // Simple headers - just forward the basics
     const headers: Record<string, string> = {
       'Host': 'app.skima.ai',
@@ -60,7 +65,7 @@ async function handleProxyRequest(request: NextRequest, pathSegments: string[]) 
     let finalResponse: Response
 
     if (contentType.toLowerCase().includes('text/html')) {
-      finalResponse = applyPatches(upstreamResponse, currentHost)
+      finalResponse = await applyPatches(upstreamResponse, currentHost)
     } else {
       finalResponse = upstreamResponse
     }
