@@ -1,12 +1,4 @@
 {
-  "functions": {
-    "app/skima/[...path]/route.ts": {
-      "runtime": "edge"
-    },
-    "app/__health/route.ts": {
-      "runtime": "edge"
-    }
-  },
   "headers": [
     {
       "source": "/(.*)",
@@ -24,12 +16,6 @@
           "value": "strict-origin-when-cross-origin"
         }
       ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/skima/(.*)",
-      "destination": "/api/skima/$1"
     }
   ]
 }
