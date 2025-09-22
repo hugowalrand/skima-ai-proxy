@@ -1,4 +1,6 @@
 // Simple HTML patcher - no complex branding, just basic functionality
+// @ts-ignore - HTMLRewriter is available in Edge Runtime
+declare const HTMLRewriter: any
 
 const INJECTED_CSS = `
 <style id="__skima-simple">
@@ -33,18 +35,19 @@ export function applyPatches(response: Response, originHost: string): Response {
     return response
   }
 
+  // @ts-ignore - HTMLRewriter is available in Edge Runtime
   const rewriter = new HTMLRewriter()
 
   // Inject minimal CSS in head
   rewriter.on('head', {
-    element(element) {
+    element(element: any) {
       element.append(INJECTED_CSS, { html: true })
     }
   })
 
   // Rewrite internal links to go through our proxy
   rewriter.on('a[href]', {
-    element(element) {
+    element(element: any) {
       const href = element.getAttribute('href')
       if (!href) return
 
@@ -57,7 +60,7 @@ export function applyPatches(response: Response, originHost: string): Response {
   })
 
   rewriter.on('form[action]', {
-    element(element) {
+    element(element: any) {
       const action = element.getAttribute('action')
       if (!action) return
 
