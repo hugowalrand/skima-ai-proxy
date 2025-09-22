@@ -11,17 +11,17 @@ export async function applyPatches(response: Response, originHost: string): Prom
     // Get the HTML content
     const html = await response.text()
 
-    // Simple string replacements to fix asset paths
+    // Simple string replacements to fix asset paths (avoid double-patching)
     let patchedHtml = html
-      // Rewrite relative script and link src to go through skima proxy
-      .replace(/src="\/([^"]*\.(js|css|ico|png|jpg|jpeg|gif|svg))"/g, 'src="/skima/$1"')
-      .replace(/href="\/([^"]*\.(js|css|ico|png|jpg|jpeg|gif|svg))"/g, 'href="/skima/$1"')
+      // First, rewrite _next paths specifically
+      .replace(/src="\/_next\//g, 'src="/skima/_next/')
+      .replace(/href="\/_next\//g, 'href="/skima/_next/')
+      // Then rewrite other relative paths, but exclude those already with /skima/
+      .replace(/src="\/(?!skima\/)([^"]*\.(js|css|ico|png|jpg|jpeg|gif|svg))"/g, 'src="/skima/$1"')
+      .replace(/href="\/(?!skima\/)([^"]*\.(js|css|ico|png|jpg|jpeg|gif|svg))"/g, 'href="/skima/$1"')
       // Rewrite absolute skima.ai URLs to go through proxy
       .replace(/src="https:\/\/app\.skima\.ai\/([^"]*)"/g, 'src="/skima/$1"')
       .replace(/href="https:\/\/app\.skima\.ai\/([^"]*)"/g, 'href="/skima/$1"')
-      // Fix any remaining absolute paths that might exist
-      .replace(/\/\/_next\//g, '/skima/_next/')
-      .replace(/\/static\//g, '/skima/static/')
 
     // Return new response with patched HTML
     return new Response(patchedHtml, {
