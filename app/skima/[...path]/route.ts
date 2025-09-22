@@ -5,11 +5,13 @@ export const runtime = 'edge'
 
 const TARGET_ORIGIN = 'https://app.skima.ai'
 
-export async function GET(request: NextRequest, { params }: { params: { path: string[] } }) {
+export async function GET(request: NextRequest, context: { params: { path?: string[] } }) {
+  const params = await Promise.resolve(context.params)
   return handleProxyRequest(request, params.path || [])
 }
 
-export async function POST(request: NextRequest, { params }: { params: { path: string[] } }) {
+export async function POST(request: NextRequest, context: { params: { path?: string[] } }) {
+  const params = await Promise.resolve(context.params)
   return handleProxyRequest(request, params.path || [])
 }
 
